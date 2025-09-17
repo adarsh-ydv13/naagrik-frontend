@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><title>Naagrik - My Complaints</title><style>@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');body{font-family:'Poppins',sans-serif;background-color:#f4f7fc;margin:0;color:#333}.header{background-color:#fff;padding:0 5%;box-shadow:0 2px 10px rgba(0,0,0,.05);display:flex;justify-content:space-between;align-items:center}.header .logo{font-weight:700;font-size:24px;color:#8A2BE2}.header .nav a{margin:0 20px;text-decoration:none;color:#555;font-weight:500;transition:color .3s}.header .nav a:hover,.header .nav a.active{color:#8A2BE2}.header .user-profile{display:flex;align-items:center;font-weight:500}.header .user-profile .icon{width:40px;height:40px;border-radius:50%;margin-right:10px;background-image:url(https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=400&q=80);background-size:cover;background-position:center}.main-container{padding:40px 5%;max-width:1200px;margin:auto}.page-header{margin-bottom:30px}.page-header h1{font-size:32px;font-weight:700;margin:0}.filter-bar{display:flex;justify-content:space-between;align-items:center;background-color:#fff;padding:15px 20px;border-radius:12px;box-shadow:0 5px 15px rgba(0,0,0,.03);margin-bottom:30px}.filter-bar .search-box input{padding:10px 15px;border:1px solid #ddd;border-radius:8px;font-size:16px;width:300px}.filter-bar .status-filter select{padding:10px 15px;border:1px solid #ddd;border-radius:8px;font-size:16px;font-family:'Poppins',sans-serif;background-color:#f9fafb}.complaints-list{width:100%;border-collapse:collapse;background-color:#fff;border-radius:12px;overflow:hidden;box-shadow:0 8px 30px rgba(0,0,0,.07)}.complaints-list th,.complaints-list td{padding:20px 25px;text-align:left}.complaints-list th{background-color:#f9fafb;font-weight:600;font-size:14px;text-transform:uppercase;color:#555}.complaints-list tr{border-bottom:1px solid #f0f0f0;transition:background-color .2s;cursor:pointer}.complaints-list tr:last-child{border-bottom:none}.complaints-list tr:hover{background-color:#f0e6ff}.complaints-list td{font-weight:500}.status{padding:6px 12px;border-radius:20px;font-weight:600;font-size:12px;display:inline-block;text-align:center;min-width:80px}.status.Resolved{background-color:#e0f8e9;color:#1a9c4b}.status.Pending{background-color:#fff0e0;color:#ff8c00}.status.Rejected{background-color:#ffe0e0;color:#d32f2f}</style></head>
+<body>
+    <header class="header"><div class="logo">NAAGRIK</div><nav class="nav"><a href="dashboard.html">Dashboard</a><a href="#" class="active">My Complaints</a><a href="#">Help</a></nav><div class="user-profile"><div class="icon"></div><span>Aman Sharma</span></div></header><div class="main-container"><div class="page-header"><h1>My Complaints</h1></div><div class="filter-bar"><div class="search-box"><input type="text" id="searchInput" placeholder="Search by ID or location..."></div><div class="status-filter"><label for="statusFilter" style="font-weight:500;margin-right:10px">Filter by:</label><select id="statusFilter"><option value="All">All Status</option><option value="Pending">Pending</option><option value="Resolved">Resolved</option><option value="Rejected">Rejected</option></select></div></div><table class="complaints-list"><thead><tr><th>Complaint ID</th><th>Issue Type</th><th>Location</th><th>Date Lodged</th><th>Status</th></tr></thead><tbody id="complaintsTableBody"></tbody></table></div>
+
+<script>
+    let allComplaints = []; // This will store data from the server
+
+    const tableBody = document.getElementById('complaintsTableBody');
+    const searchInput = document.getElementById('searchInput');
+    const statusFilter = document.getElementById('statusFilter');
+
+    function renderTable(data) { /* ... (same as before) ... */
+        tableBody.innerHTML = '';
+        if(data.length === 0){ tableBody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding: 40px;">No complaints found.</td></tr>`; return; }
+        data.forEach(c => {
+            const row = document.createElement('tr');
+            row.setAttribute('data-id', c.id);
+            row.innerHTML = `<td>${c.id}</td><td>${c.category}</td><td>${c.landmark || 'N/A'}</td><td>${c.dateLodged}</td><td><span class="status ${c.status}">${c.status}</span></td>`;
+            tableBody.appendChild(row);
+        });
+    }
+
+    function applyFilters() { /* ... (same as before) ... */
+        const status = statusFilter.value;
+        const searchTerm = searchInput.value.toLowerCase();
+        let filteredData = allComplaints;
+        if (status !== 'All') { filteredData = filteredData.filter(c => c.status === status); }
+        if (searchTerm) { filteredData = filteredData.filter(c => c.id.toLowerCase().includes(searchTerm) || (c.landmark && c.landmark.toLowerCase().includes(searchTerm))); }
+        renderTable(filteredData);
+    }
+    
+    statusFilter.addEventListener('change', applyFilters);
+    searchInput.addEventListener('keyup', applyFilters);
+    tableBody.addEventListener('click', function(event) {
+        const row = event.target.closest('tr');
+        if (row && row.dataset.id) {
+            const complaintId = row.dataset.id;
+            alert(`Opening details for: ${complaintId}`);
+            // Redirect to the track page with the ID
+            window.location.href = `track-complaint.html`; // In real app, pass ID in URL
+        }
+    });
+
+    // Fetch data when the page loads
+    window.addEventListener('DOMContentLoaded', async () => {
+        try {
+            const response = await fetch('http://localhost:3000/complaints');
+            allComplaints = await response.json();
+            renderTable(allComplaints);
+        } catch (error) {
+            console.error("Failed to fetch complaints:", error);
+            tableBody.innerHTML = `<tr><td colspan="5" style="text-align:center; color: red; padding: 40px;">Could not fetch data from server.</td></tr>`;
+        }
+    });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Naagrik - Dashboard</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f4f7fc;
+            margin: 0;
+            color: #333;
+        }
+
+        .header {
+            background-color: #ffffff;
+            padding: 0 5%;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header .logo { font-weight: 700; font-size: 24px; color: #8A2BE2; }
+
+        .header .nav a {
+            margin: 0 20px;
+            text-decoration: none;
+            color: #555;
+            font-weight: 500;
+            transition: color 0.3s;
+            cursor: pointer;
+        }
+        
+        .header .nav a:hover, .header .nav a.active { color: #8A2BE2; }
+
+        .header .user-profile { 
+            display: flex; 
+            align-items: center; 
+            font-weight: 500; 
+            cursor: pointer;
+        }
+        
+        .header .user-profile .icon {
+             width: 40px; height: 40px; border-radius: 50%; margin-right: 10px;
+             background-image: url('https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=400&q=80');
+             background-size: cover; background-position: center;
+        }
+
+        .main-container { padding: 40px 5%; }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background-color: #fff;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.03);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .stat-card:hover { transform: translateY(-5px); box-shadow: 0 8px 25px rgba(0,0,0,0.07); }
+        .stat-card h3 { margin: 0 0 10px 0; font-size: 16px; color: #555; font-weight: 500; }
+        .stat-card .number { font-size: 36px; font-weight: 700; color: #8A2BE2; }
+        
+        .main-action {
+            position: relative;
+            background-image: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('https://images.unsplash.com/photo-1582298533418-3cf17f639a5f?w=800&q=80');
+            background-size: cover;
+            background-position: center;
+            padding: 50px;
+            border-radius: 16px;
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+            overflow: hidden;
+        }
+        
+        .main-action h2 { margin: 0 0 15px 0; font-size: 26px; font-weight: 700; }
+        .main-action .cta-button {
+            background-color: #fff;
+            color: #8A2BE2;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .cta-button:hover { transform: scale(1.05); box-shadow: 0 4px 15px rgba(0,0,0,0.2); }
+
+        .recent-activity h2 { font-size: 24px; margin-bottom: 20px; }
+
+        .activity-table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: #fff;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.03);
+        }
+        
+        .activity-table th, .activity-table td { padding: 18px 25px; text-align: left; }
+        .activity-table th { background-color: #f9fafb; font-weight: 600; }
+        .activity-table tr { border-bottom: 1px solid #f0f0f0; }
+        .activity-table tr:last-child { border-bottom: none; }
+
+        .status { padding: 6px 12px; border-radius: 20px; font-weight: 600; font-size: 12px; display: inline-block; }
+        .status.resolved { background-color: #e0f8e9; color: #1a9c4b; }
+        .status.pending { background-color: #fff0e0; color: #ff8c00; }
+    </style>
+</head>
+<body>
+
+    <header class="header">
+        <div class="logo">NAAGRIK</div>
+        <nav class="nav">
+            <a href="#" class="active">Dashboard</a>
+            <a id="myComplaintsLink">My Complaints</a>
+            <a href="#">Help</a>
+        </nav>
+        <div class="user-profile" id="userProfile">
+            <div class="icon"></div>
+            <span>Aman Sharma</span>
+        </div>
+    </header>
+
+    <div class="main-container">
+        <div class="stats-grid">
+            <div class="stat-card"><h3>Total Complaints Filed</h3><div class="number">14</div></div>
+            <div class="stat-card"><h3>Complaints Resolved</h3><div class="number">09</div></div>
+            <div class="stat-card"><h3>Complaints Pending</h3><div class="number">05</div></div>
+            <div class="stat-card"><h3>Reward Points Earned</h3><div class="number">450</div></div>
+        </div>
+        
+        <div class="main-action">
+            <h2>Spotted a new civic issue?</h2>
+            <button class="cta-button" id="lodgeComplaintBtn">+ Lodge a New Complaint</button>
+        </div>
+
+        <div class="recent-activity">
+            <h2>Your Recent Activity</h2>
+            <table class="activity-table">
+                <thead><tr><th>Complaint ID</th><th>Issue Type</th><th>Date</th><th>Status</th></tr></thead>
+                 <tbody>
+                    <tr><td>NGK-85472</td><td>Pothole</td><td>12 Sep, 2025</td><td><span class="status resolved">Resolved</span></td></tr>
+                    <tr><td>NGK-85691</td><td>Broken Streetlight</td><td>14 Sep, 2025</td><td><span class="status pending">Pending</span></td></tr>
+                 </tbody>
+            </table>
+        </div>
+    </div>
+
+<script>
+    // --- JavaScript for Dashboard Page ---
+
+    // 1. Get references to interactive elements
+    const lodgeComplaintBtn = document.getElementById('lodgeComplaintBtn');
+    const myComplaintsLink = document.getElementById('myComplaintsLink');
+    const userProfile = document.getElementById('userProfile');
+
+    // 2. Add event listener for the "Lodge a New Complaint" button
+    lodgeComplaintBtn.addEventListener('click', function() {
+        // Redirect to the first step of the complaint lodging page
+        window.location.href = 'lodge-complaint-step1.html';
+    });
+    
+    // 3. Add event listener for the "My Complaints" navigation link
+    myComplaintsLink.addEventListener('click', function() {
+        // Redirect to the my-complaints page
+        window.location.href = 'my-complaints.html';
+    });
+
+    // 4. Add event listener for the user profile section to simulate logout
+    userProfile.addEventListener('click', function() {
+        // Confirm with the user if they really want to log out
+        const confirmLogout = confirm('Are you sure you want to log out?');
+
+        if (confirmLogout) {
+            alert('Logging out...');
+            // Redirect back to the login page
+            window.location.href = 'login.html';
+        }
+    });
+</script>
+
+</body>
+</html>

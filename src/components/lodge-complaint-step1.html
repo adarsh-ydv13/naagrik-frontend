@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"><title>Naagrik - Lodge Complaint (Step 1)</title><style>@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');body{font-family:'Poppins',sans-serif;background-color:#f4f7fc;display:flex;justify-content:center;align-items:center;min-height:100vh;margin:0}.form-container{background-color:#fff;padding:40px 50px;border-radius:16px;box-shadow:0 10px 40px rgba(0,0,0,.08);width:100%;max-width:800px}.form-header h1{font-size:26px;font-weight:600;margin:0 0 10px;text-align:center}.progress-bar{text-align:center;color:#777;margin-bottom:30px;font-weight:500}.progress-bar span{color:#8A2BE2;font-weight:700}.form-columns{display:flex;gap:40px}.column{flex:1}.upload-area{border:2px dashed #d0d5dd;border-radius:12px;padding:20px;text-align:center;background-color:#f9fafb;height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;cursor:pointer;transition:background-color .3s,border-color .3s;background-size:cover;background-position:center}.upload-area:hover{background-color:#f0e6ff;border-color:#8A2BE2}.upload-area .icon,.upload-area p,.upload-area span{transition:opacity .3s}.upload-area.has-image .icon,.upload-area.has-image p,.upload-area.has-image span{opacity:0}.upload-area .filename{font-size:14px;color:#27ae60;font-weight:600;margin-top:10px}.input-group{margin-bottom:20px}.input-group label{display:block;margin-bottom:8px;font-weight:500}.input-group input{width:100%;padding:12px 15px;border:1px solid #ddd;border-radius:8px;box-sizing:border-box;font-size:16px}.location-btn{width:100%;padding:12px;background-color:#f0e6ff;color:#8A2BE2;border:1px solid #8A2BE2;border-radius:8px;font-size:16px;font-weight:600;cursor:pointer;margin-bottom:20px;transition:background-color .3s}.location-btn:hover{background-color:#e2d1f9}.location-btn:disabled{background-color:#eee;color:#aaa;border-color:#ddd;cursor:not-allowed}.map-placeholder{width:100%;height:150px;background-color:#f0f0f0;border-radius:8px;display:flex;justify-content:center;align-items:center;color:#555;font-weight:500;text-align:center;padding:10px;line-height:1.5;box-sizing:border-box}.form-actions{margin-top:30px;display:flex;justify-content:flex-end;gap:15px}.action-btn{padding:12px 30px;border:none;border-radius:8px;font-size:16px;font-weight:600;cursor:pointer;transition:all .2s}.btn-secondary{background-color:#eef2f7;color:#555}.btn-secondary:hover{background-color:#e2e8f0}.btn-primary{background:linear-gradient(90deg,#8A2BE2,#C71585);color:#fff}.btn-primary:hover{transform:translateY(-2px)}</style>
+</head>
+<body>
+    <div class="form-container"><div class="form-header"><h1>Lodge Your Grievance</h1><div class="progress-bar">Step <span>1</span> of 2</div></div><form id="step1Form"><div class="form-columns"><div class="column"><label style="font-weight:500">Upload Photo of the Issue</label><div class="upload-area" id="uploadArea"><div class="icon">📷</div><p>Drag & Drop file here</p><span>or click to browse</span><div class="filename" id="fileName"></div></div><input type="file" id="fileInput" accept="image/*" style="display:none"></div><div class="column"><div class="input-group"><label>Location</label><button type="button" class="location-btn" id="locationBtn">📍 Detect My Location (GPS)</button><div class="map-placeholder" id="mapPlaceholder">Map will be shown here</div></div><div class="input-group"><label for="landmark">Landmark</label><input type="text" id="landmark" placeholder="e.g., Near Civil Lines Post Office"></div></div></div><div class="form-actions"><button type="button" class="action-btn btn-secondary">Cancel</button><button type="submit" class="action-btn btn-primary">Next: Confirm Details →</button></div></form></div>
+
+<script>
+    // --- UPDATED JavaScript with Image Preview ---
+
+    const uploadArea = document.getElementById('uploadArea');
+    const fileInput = document.getElementById('fileInput');
+    const fileNameDiv = document.getElementById('fileName');
+    const locationBtn = document.getElementById('locationBtn'); // and other elements...
+    const mapPlaceholder = document.getElementById('mapPlaceholder');
+    const landmarkInput = document.getElementById('landmark');
+    const step1Form = document.getElementById('step1Form');
+    
+    uploadArea.addEventListener('click', () => fileInput.click());
+
+    fileInput.addEventListener('change', () => {
+        if (fileInput.files.length > 0) {
+            const file = fileInput.files[0];
+            fileNameDiv.textContent = file.name;
+            localStorage.setItem('complaintImageName', file.name);
+
+            // **NEW**: Read the file and create a Data URL for preview
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                const imageDataUrl = event.target.result;
+                // Save the image data to localStorage for the next page
+                localStorage.setItem('complaintImageDataUrl', imageDataUrl);
+                // Show a preview on this page as well
+                uploadArea.style.backgroundImage = `url(${imageDataUrl})`;
+                uploadArea.classList.add('has-image'); // Hides the icon and text
+            };
+            reader.readAsDataURL(file); // Start reading the file
+        }
+    });
+
+    // Location and Form Submission logic remains the same
+    locationBtn.addEventListener('click', () => {
+        if ("geolocation" in navigator) {
+            locationBtn.textContent = 'Detecting...';
+            locationBtn.disabled = true;
+            navigator.geolocation.getCurrentPosition(
+                async (position) => {
+                    const lat = position.coords.latitude;
+                    const lon = position.coords.longitude;
+                    const response = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}`);
+                    const data = await response.json();
+                    const address = data.display_name || "Address not found.";
+                    mapPlaceholder.textContent = address;
+                    localStorage.setItem('complaintLocation', address);
+                    locationBtn.textContent = '📍 Location Detected!';
+                    locationBtn.disabled = false;
+                },
+                (error) => { /* ... error handling ... */ }
+            );
+        }
+    });
+
+    step1Form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        if (!fileInput.files || fileInput.files.length === 0) {
+            alert('Please upload a photo of the issue to continue.');
+            return;
+        }
+        localStorage.setItem('complaintLandmark', landmarkInput.value.trim());
+        window.location.href = 'lodge-complaint-step2.html';
+    });
+</script>
+
+</body>
+</html>

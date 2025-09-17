@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"><title>Naagrik - Complaint Registered</title><style>@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');body{font-family:'Poppins',sans-serif;background-color:#f4f7fc;display:flex;justify-content:center;align-items:center;height:100vh;margin:0;background-image:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23d8dde9' fill-opacity='0.4'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")}.success-container{background-color:#fff;padding:50px;border-radius:16px;box-shadow:0 10px 40px rgba(0,0,0,.08);width:100%;max-width:500px;text-align:center;transform:scale(.95);opacity:0;animation:fadeInScale .5s forwards ease-out}@keyframes fadeInScale{to{transform:scale(1);opacity:1}}.success-icon{width:80px;height:80px;background-color:#27ae60;color:#fff;border-radius:50%;display:flex;justify-content:center;align-items:center;font-size:40px;font-weight:700;margin:0 auto 25px;animation:popIn .3s .3s backwards}@keyframes popIn{from{transform:scale(.5);opacity:0}to{transform:scale(1);opacity:1}}h1{font-size:28px;font-weight:600;margin:0 0 15px;color:#333}p{color:#666;font-size:16px;line-height:1.6;margin-bottom:30px}.complaint-id-box{background-color:#f9fafb;border:1px dashed #ddd;padding:15px;border-radius:8px;margin-bottom:30px}.complaint-id-box span{font-size:14px;color:#777}.complaint-id-box strong{display:block;font-size:20px;font-weight:600;color:#333;letter-spacing:1px;margin-top:5px}.action-buttons{display:flex;gap:15px}.action-btn{flex:1;padding:15px 20px;border:none;border-radius:8px;font-size:16px;font-weight:600;cursor:pointer;transition:all .2s}.btn-primary{background:linear-gradient(90deg,#8A2BE2,#C71585);color:#fff}.btn-primary:hover{transform:translateY(-2px);box-shadow:0 4px 15px rgba(0,0,0,.1)}.btn-secondary{background-color:#eef2f7;color:#555;border:1px solid #e2e8f0}.btn-secondary:hover{background-color:#e2e8f0}</style>
+</head>
+<body>
+    <div class="success-container"><div class="success-icon">✓</div><h1>Complaint Registered!</h1><p>Thank you for your contribution to making our city better. Your complaint has been successfully forwarded to the concerned authority.</p><div class="complaint-id-box"><span>Your Complaint ID is:</span><strong id="complaintIdDisplay">NGK-85472</strong></div><div class="action-buttons"><button class="action-btn btn-secondary" id="dashboardBtn">Go to Dashboard</button><button class="action-btn btn-primary" id="trackBtn">Track Your Complaint</button></div></div>
+
+<script>
+    // --- UPDATED JavaScript for Success Page ---
+    const complaintIdDisplay = document.getElementById('complaintIdDisplay');
+    const dashboardBtn = document.getElementById('dashboardBtn');
+    const trackBtn = document.getElementById('trackBtn');
+    
+    // This part runs when the page loads
+    window.addEventListener('DOMContentLoaded', () => {
+        const newId = localStorage.getItem('newComplaintId');
+
+        if (newId) {
+            complaintIdDisplay.textContent = newId;
+            // We don't remove the ID from localStorage yet,
+            // so the track button can use it.
+        }
+    });
+
+    // Add click listener for the Dashboard button
+    dashboardBtn.addEventListener('click', () => {
+        localStorage.removeItem('newComplaintId'); // Clean up before leaving
+        window.location.href = 'dashboard.html';
+    });
+
+    // Add click listener for the Track Complaint button
+    trackBtn.addEventListener('click', () => {
+        const newId = localStorage.getItem('newComplaintId');
+        if (newId) {
+            // Save the ID for the track page to use
+            localStorage.setItem('trackThisId', newId);
+            localStorage.removeItem('newComplaintId'); // Clean up
+        }
+        window.location.href = 'track-complaint.html';
+    });
+</script>
+
+</body>
+</html>

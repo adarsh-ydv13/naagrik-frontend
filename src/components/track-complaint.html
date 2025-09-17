@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><title>Naagrik - Track Complaint</title><style>@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');body{font-family:'Poppins',sans-serif;background-color:#f4f7fc;margin:0;padding:40px 20px}.container{max-width:800px;margin:0 auto}.track-input-box{background-color:#fff;padding:30px;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.07);margin-bottom:20px}#trackForm{display:flex;gap:15px}#complaintIdInput{flex-grow:1;padding:15px;border:1px solid #ddd;border-radius:8px;font-size:16px}#trackBtn{padding:15px 30px;background:linear-gradient(90deg,#8A2BE2,#C71585);color:#fff;border:none;border-radius:8px;font-size:16px;font-weight:600;cursor:pointer}.error-message{color:#d32f2f;font-weight:500;text-align:center;margin-bottom:20px;display:none}.results-container{background-color:#fff;padding:40px;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.07);display:none}.results-header{text-align:center;margin-bottom:40px}.results-header h1{font-size:28px;margin:0 0 10px}.results-header span{font-size:16px;color:#777;font-weight:500}.status-timeline{display:flex;justify-content:space-between;margin-bottom:50px;position:relative}.status-timeline::before{content:'';position:absolute;top:50%;left:0;right:0;height:3px;background-color:#e0e0e0;transform:translateY(-50%);z-index:1}.status-timeline .line-progress{position:absolute;top:50%;left:0;height:3px;background-color:#27ae60;width:0;transform:translateY(-50%);z-index:2;transition:width .5s ease}.step{text-align:center;position:relative;z-index:3;width:120px}.step .dot{width:20px;height:20px;background-color:#e0e0e0;border-radius:50%;margin:0 auto 10px;border:4px solid #f4f7fc;transition:background-color .5s ease}.step.completed .dot{background-color:#27ae60}.step p{margin:0;font-weight:600;font-size:14px}.step span{font-size:12px;color:#777}.details-grid{display:grid;grid-template-columns:1fr 1.2fr;gap:30px;align-items:flex-start}.details-grid .photo-section img{width:100%;border-radius:12px}.details-grid .info-section .info-item{margin-bottom:20px}.details-grid .info-section label{display:block;font-size:14px;color:#777;margin-bottom:5px}.details-grid .info-section p{font-size:16px;font-weight:500;margin:0;padding:10px;background-color:#f9fafb;border-radius:8px}</style></head>
+<body>
+    <div class="container"><div class="track-input-box"><form id="trackForm"><input type="text" id="complaintIdInput" placeholder="Enter Your Complaint ID here..."><button type="submit" id="trackBtnSubmit">Track Status</button></form></div><div class="error-message" id="errorMessage"></div><div class="results-container" id="resultsContainer"><div class="results-header"><h1>Complaint Status</h1><span>Complaint ID: <strong id="resultId"></strong></span></div><div class="status-timeline"><div class="line-progress" id="lineProgress"></div><div class="step" id="stepLodged"><div class="dot"></div><p>Lodged</p><span id="dateLodged">-</span></div><div class="step" id="stepInProgress"><div class="dot"></div><p>In Progress</p><span id="dateInProgress">-</span></div><div class="step" id="stepResolved"><div class="dot"></div><p>Resolved</p><span id="dateResolved">-</span></div></div><div class="details-grid"><div class="photo-section"><label style="font-weight:500;margin-bottom:10px;display:block">Submitted Photo:</label><img src="https://images.unsplash.com/photo-1629910698204-517f551921a7?w=800&q=80" id="resultImage" alt="Complaint Image"></div><div class="info-section"><div class="info-item"><label>Issue Type</label><p id="resultIssue">_</p></div><div class="info-item"><label>Concerned Department</label><p id="resultDept">_</p></div><div class="info-item"><label>Location</label><p id="resultLocation">_</p></div></div></div></div></div>
+
+<script>
+    // --- UPGRADED JavaScript for Track Complaint Page ---
+    const trackForm = document.getElementById('trackForm');
+    const complaintIdInput = document.getElementById('complaintIdInput');
+    const resultsContainer = document.getElementById('resultsContainer');
+    const errorMessage = document.getElementById('errorMessage');
+    const trackBtnSubmit = document.getElementById('trackBtnSubmit');
+
+    // Function to fetch and display complaint details
+    async function trackComplaint(complaintId) {
+        resultsContainer.style.display = 'none';
+        errorMessage.style.display = 'none';
+
+        if (!complaintId) {
+            showError("Please enter a Complaint ID.");
+            return;
+        }
+
+        try {
+            const response = await fetch(`http://localhost:3000/complaints/${complaintId}`);
+            const data = await response.json();
+            if (!response.ok) { throw new Error(data.message); }
+            displayResults(data);
+        } catch (error) {
+            showError(error.message || "Failed to fetch complaint data.");
+        }
+    }
+
+    // Event listener for the form submission
+    trackForm.addEventListener('submit', function(event) {
+        event.preventDefault();
+        const complaintId = complaintIdInput.value.trim();
+        trackComplaint(complaintId);
+    });
+    
+    // Check if we need to auto-track a complaint when the page loads
+    window.addEventListener('DOMContentLoaded', () => {
+        const autoTrackId = localStorage.getItem('trackThisId');
+        if (autoTrackId) {
+            complaintIdInput.value = autoTrackId; // Put the ID in the input box
+            trackComplaint(autoTrackId);          // Automatically track it
+            localStorage.removeItem('trackThisId'); // Clean up
+        }
+    });
+
+    function displayResults(data) { /* ... same as before ... */ 
+        document.getElementById('resultId').textContent = data.id;
+        document.getElementById('resultIssue').textContent = data.category;
+        document.getElementById('resultDept').textContent = "Auto-assigned (e.g., PWD)";
+        document.getElementById('resultLocation').textContent = data.landmark || data.location;
+        const stepLodged = document.getElementById('stepLodged');
+        const stepInProgress = document.getElementById('stepInProgress');
+        const stepResolved = document.getElementById('stepResolved');
+        const lineProgress = document.getElementById('lineProgress');
+        stepLodged.classList.add('completed');
+        document.getElementById('dateLodged').textContent = data.dateLodged;
+        if(data.status === "Pending") { lineProgress.style.width = '0%'; stepInProgress.classList.remove('completed'); stepResolved.classList.remove('completed'); } 
+        else if (data.status === "Resolved") { lineProgress.style.width = '100%'; stepInProgress.classList.add('completed'); stepResolved.classList.add('completed'); }
+        resultsContainer.style.display = 'block';
+    }
+
+    function showError(message) { /* ... same as before ... */
+        errorMessage.textContent = message;
+        errorMessage.style.display = 'block';
+    }
+</script>
+
+</body>
+</html>
